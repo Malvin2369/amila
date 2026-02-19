@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | Amila Store</title>
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="navbar-root"></div>
+
+    <main class="cart-container"> <div class="cart-header">
+            <button class="back-btn" onclick="window.history.back()">
+                <i class="fas fa-chevron-left"></i> Back
+            </button>
+            <h1>My Wishlist</h1>
+        </div>
+
+        <div id="wishlist-items-wrapper">
+            <div class="loading-state">Loading your favorites...</div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initNavbar } from './js/components/Navbar.js';
+        import { getWishlist, removeFromWishlist } from './js/wishlist.js';
+        import { addToCart, updateCartUI } from './js/cart.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavbar('navbar-root');
+            renderWishlist();
+        });
+
+        function renderWishlist() {
+            const container = document.getElementById('wishlist-items-wrapper');
+            const items = getWishlist();
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="far fa-heart"></i>
+                        <p>Your wishlist is empty</p>
+                        <button onclick="window.location.href='index.html'">Browse Products</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="cart-item" style="backgound: blue"> <img src="${item.image_url}" alt="${item.name}">
+                    <div class="item-details">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <h4>${item.name}</h4>
+                            <button class="remove-wish-btn" onclick="handleRemove('${item.id}')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <p class="item-cat">${item.category}</p>
+                        <div class="item-price-row" style="margin-top: 15px;">
+                            <span class="price">R ${item.price}</span>
+                            <button class="add-to-cart-small" onclick="handleMoveToCart(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+                                <i class="fas fa-cart-plus"></i> Add to Bag
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Global handlers for the onclick events inside the map
+        window.handleRemove = (id) => {
+            removeFromWishlist(id);
+            renderWishlist(); // Re-render without reloading page
+        };
+
+        window.handleMoveToCart = (product) => {
+            addToCart(product);
+            updateCartUI();
+            alert(`✅ ${product.name} added to your bag!`);
+        };
+    </script>
+</body>
+</html>

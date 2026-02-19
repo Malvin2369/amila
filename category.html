@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category | Amila Store</title>
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="navbar-root"></div>
+
+    <main class="category-container">
+        <header class="category-header">
+            <h1 id="category-title">Loading...</h1>
+            <p id="item-count">0 items found</p>
+        </header>
+
+        <div id="category-grid" class="product-grid-2col"></div>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="js/supabaseConfig.js"></script>
+    <script type="module" src="js/components/categoryPage.js"></script>
+</body>
+</html>

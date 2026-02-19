@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Amila Store</title>
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="navbar-root"></div>
+
+    <main class="orders-container">
+        <h1>My Orders</h1>
+        <div id="orders-list">
+            <div class="loading-spinner">
+                <i class="fas fa-circle-notch fa-spin"></i> Fetching your orders...
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script type="module" src="js/supabaseConfig.js"></script>
+
+    <script type="module">
+        import { initNavbar } from './js/components/Navbar.js';
+        import { supabase } from './js/supabaseConfig.js'; // Use the exported client
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            initNavbar('navbar-root');
+            
+            // Only fetch once when the page loads
+            fetchUserOrders();
+        });
+
+        async function fetchUserOrders() {
+            const container = document.getElementById('orders-list');
+            
+            try {
+                const { data, error } = await supabase
+                    .from('orders')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    container.innerHTML = `<p class="empty-msg">You haven't placed any orders yet.</p>`;
+                    return;
+                }
+
+                container.innerHTML = data.map(order => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span>Order #${order.id.slice(0,8).toUpperCase()}</span>
+                            <span class="status-badge ${order.status.toLowerCase()}">${order.status}</span>
+                        </div>
+                        <div class="order-details">
+                            <p>Items: ${order.items.length}</p>
+                            <p>Total: <strong>R ${order.total_price}</strong></p>
+                            ${order.availability_date ? `<p class="ready-info">Available: ${order.availability_date}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error("Fetch Error:", err);
+                container.innerHTML = `<p class="error-msg">Could not load orders. Please refresh.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
